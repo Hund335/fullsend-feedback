@@ -192,7 +192,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='fullsend-feedback-draft';
 // Google Apps Script web app (Code.gs) that writes each answer as a row of the team's Sheet
-const ENDPOINT='';
+const ENDPOINT='https://script.google.com/macros/s/AKfycbyF9bznlCdABzKzQgnDikCAN8MrRhAfz7stihZ548uRkDUp6vL3rW37_Vn3fECTfb84/exec';
 let st={step:0,a:{rate:{}},sent:false}, before=false, note='';
 const cid=(()=>{const n=()=>Math.random().toString(36).slice(2,10);try{let c=localStorage.getItem('fullsend-feedback-id');if(!c){c=n();localStorage.setItem('fullsend-feedback-id',c)}return c}catch(e){return n()}})();
 try{before=!!localStorage.getItem(KEY+'-sent')}catch(e){}
