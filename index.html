@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fullsend tester feedback</title>
+<meta name="claude:search" content="A step-by-step feedback form for testers of a big-air kiteboarding game. Testers rate how the kite, jumps, tricks, controls and graphics feel, pick what they loved and what annoyed them, report bugs and choose what they want next. It looks like the game's menu: slanted dark glass panels with cream buttons over an illustrated sea with a kiter in the air. A team view adds up all answers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--cream:#efe6cc;--navy:#0c2a4a;--glass:rgba(6,22,42,.74);--glass2:rgba(30,62,94,.8);--line:rgba(255,255,255,.14);
+--s1:light-dark(#1a6cb3,#0b1733);--s2:light-dark(#a8dcf0,#f0874a);--sun:light-dark(#fff6d8,#ffc27a);
+--m1:light-dark(#9dbdd0,#4a3d5c);--m2:light-dark(#6a8ca2,#2a2640);--w1:light-dark(#2b8cc0,#22385a);--w2:light-dark(#0a3357,#060f20);
+--kite:#e8452c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--w2);color:#fff;font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,380px) minmax(0,720px);gap:clamp(20px,4vw,64px);
+  max-width:1280px;margin:0 auto;padding:clamp(28px,5vw,72px) max(16px,4vw) 48px}
+.sh{text-shadow:1px 2px 4px rgba(0,20,40,.6)}
+h1{margin:0;font-weight:900;font-size:clamp(44px,6vw,72px);line-height:1;letter-spacing:2px}
+.sub{font-weight:700;letter-spacing:.5em;color:var(--cream);font-size:clamp(14px,1.6vw,19px);margin:4px 0 0 3px}
+.acc{width:120px;height:8px;background:var(--cream);clip-path:polygon(3px 0,100% 0,calc(100% - 3px) 100%,0 100%);margin:14px 0 22px 3px}
+.lead{max-width:34ch;margin:0 0 26px}
+nav{display:flex;flex-direction:column;gap:8px}
+.row{all:unset;cursor:pointer;position:relative;display:block;padding:12px 48px 12px 30px;background:var(--glass);
+  clip-path:polygon(18px 0,100% 0,calc(100% - 18px) 100%,0 100%);box-shadow:inset 0 -3px 0 var(--cream);transition:translate .2s,background .2s}
+.row:hover{background:var(--glass2);translate:8px 0}
+.row:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
+.row b{display:block;font-size:19px;letter-spacing:3px;text-transform:uppercase}
+.row small{display:block;font-size:13px;letter-spacing:1px;color:rgba(255,255,255,.75)}
+.row::after{content:"›";position:absolute;right:24px;top:50%;translate:0 -54%;font-size:28px;color:var(--cream)}
+.row.on{background:var(--cream);color:var(--navy);box-shadow:none}.row.on small{color:var(--navy)}.row.on::after{color:var(--navy)}
+.row.ok b::before{content:"✓ ";color:var(--cream)}.row.on.ok b::before{color:var(--navy)}
+.panel{background:var(--glass);clip-path:polygon(0 0,100% 0,calc(100% - 34px) 100%,0 100%);box-shadow:inset 0 -5px 0 var(--cream);
+  padding:clamp(22px,3vw,40px) clamp(22px,4vw,56px) 40px clamp(20px,3vw,40px);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2{margin:0;font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:3px;text-transform:uppercase}
+.count{color:var(--cream);font-weight:700;letter-spacing:2px}
+.bar{height:6px;background:var(--line);margin:14px 0 26px;clip-path:polygon(2px 0,100% 0,calc(100% - 2px) 100%,0 100%)}
+.bar i{display:block;height:100%;background:var(--cream);transition:width .3s}
+.q{margin:0 0 26px}
+.q>label,.q>p{display:block;font-weight:700;font-size:17px;margin:0 0 10px}
+.opt{font-weight:400;color:rgba(255,255,255,.65);font-size:14px}
+input[type=text],input[type=password],textarea{width:100%;font:16px/1.45 Roboto,sans-serif;color:#fff;background:rgba(255,255,255,.1);border:0;
+  border-bottom:2px solid var(--cream);padding:12px 14px;border-radius:0}
+textarea{min-height:96px;resize:vertical}
+input::placeholder,textarea::placeholder{color:rgba(255,255,255,.5)}
+input:focus-visible,textarea:focus-visible{outline:2px solid var(--cream);background:rgba(255,255,255,.16)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.b{all:unset;cursor:pointer;min-height:44px;min-width:44px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;background:rgba(255,255,255,.1);
+  clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);transition:background .15s}
+.b:hover{background:rgba(255,255,255,.2)}
+.b:focus-visible{outline:3px solid var(--cream);outline-offset:-3px}
+.b[aria-pressed=true]{background:var(--cream);color:var(--navy)}
+.scale .b{padding:0;flex:1 1 0;min-width:38px}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:rgba(255,255,255,.7);margin-top:4px}
+.grid{display:grid;gap:4px}
+.gr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.gr .seg{gap:4px;flex-wrap:nowrap}.gr .b{min-width:40px;padding:0 6px}
+.gr span{font-weight:500}
+.foot{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-top:10px}
+.big{all:unset;cursor:pointer;min-height:56px;padding:0 44px;display:inline-flex;align-items:center;font-weight:900;font-size:18px;letter-spacing:4px;
+  text-transform:uppercase;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%)}
+.big:focus-visible{outline:3px solid #fff;outline-offset:-4px}
+.cream{background:var(--cream);color:var(--navy)}.cream:hover{background:#fff9e8}
+.ghost{background:rgba(255,255,255,.1);color:#fff}.ghost:hover{background:rgba(255,255,255,.2)}
+.ghost[hidden]{display:none}
+.note{color:var(--cream);font-size:14px;margin:0 0 18px}
+.small{font-size:13px;color:rgba(255,255,255,.7);margin:16px 0 0}
+pre{white-space:pre-wrap;background:rgba(0,0,0,.3);padding:14px;max-height:320px;overflow:auto;font:13px/1.5 ui-monospace,monospace}
+a{color:var(--cream)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 26px}
+.kp div{background:rgba(255,255,255,.08);padding:12px 14px}.kp b{display:block;font-size:36px;font-weight:900;line-height:1.1;color:var(--cream)}
+.hb{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3em;gap:10px;align-items:center;margin:4px 0;font-size:14px}
+.hb i{display:block;height:14px;background:var(--cream);clip-path:polygon(3px 0,100% 0,calc(100% - 3px) 100%,0 100%)}
+.hb em{font-style:normal;text-align:end;font-weight:700}
+h3{font-size:18px;letter-spacing:2px;text-transform:uppercase;margin:26px 0 10px;color:var(--cream)}
+.tx{background:rgba(255,255,255,.06);padding:10px 14px;margin:6px 0;font-size:15px}.tx small{display:block;color:rgba(255,255,255,.6)}
+footer{position:relative;z-index:1;text-align:center;padding:0 16px 32px;font-size:13px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}nav{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:var(--cream) transparent}
+  .row{flex:none;scroll-snap-align:start;padding:10px 36px 10px 24px}.row small{display:none}.row::after{right:14px}.lead{margin-bottom:18px}
+  .panel{clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%)}}
+@media(max-width:600px){main{padding-top:20px;gap:16px}h1{font-size:40px}.sub{font-size:13px}.acc{margin:10px 0 12px 3px}.lead{font-size:15px;margin-bottom:14px}
+  .row{padding:8px 30px 8px 20px}.row b{font-size:15px;letter-spacing:2px}.row::after{font-size:22px;right:12px}
+  .panel{padding:20px 16px 28px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}h2{font-size:28px}.count{font-size:14px}
+  .scale{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:5px}.scale .b{min-width:0}
+  .gr .seg{gap:3px}.gr .b{min-width:36px;padding:0 4px}.gr span{font-size:15px}
+  .b{padding:0 14px;font-size:13px;letter-spacing:1px}.big{padding:0 28px;font-size:16px;letter-spacing:3px}.foot .cream{flex:1;justify-content:center}
+  .hb{grid-template-columns:minmax(0,8em) minmax(0,1fr) 2.6em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s1)"/><stop offset="1" style="stop-color:var(--s2)"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--w1)"/><stop offset="1" style="stop-color:var(--w2)"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" style="stop-color:var(--sun);stop-opacity:.7"/><stop offset="1" style="stop-color:var(--sun);stop-opacity:0"/></radialGradient>
+  </defs>
+  <rect width="1600" height="640" fill="url(#sky)"/>
+  <circle cx="1120" cy="210" r="230" fill="url(#glow)"/>
+  <circle cx="1120" cy="210" r="58" style="fill:var(--sun)"/>
+  <g fill="#fff" opacity=".55"><ellipse cx="300" cy="170" rx="150" ry="22"/><ellipse cx="380" cy="150" rx="90" ry="26"/><ellipse cx="1430" cy="330" rx="130" ry="16"/><ellipse cx="760" cy="96" rx="110" ry="14"/></g>
+  <path d="M0 600 L110 566 L230 586 L380 532 L520 578 L640 556 L780 592 L980 560 L1140 590 L1300 548 L1460 582 L1600 560 V640 H0Z" style="fill:var(--m1)"/>
+  <path d="M0 640 V612 L160 596 L300 618 L470 598 L560 624 L760 606 L900 628 L1600 618 V640Z" style="fill:var(--m2)"/>
+  <rect y="630" width="1600" height="370" fill="url(#sea)"/>
+  <g style="stroke:var(--sun)" stroke-linecap="round" opacity=".55">
+    <path d="M1080 650 h90 M1050 672 h150 M1090 694 h70 M1030 720 h190 M1070 752 h110 M1010 790 h240 M1060 834 h140" stroke-width="4"/>
+  </g>
+  <g stroke="#fff" stroke-width="2" opacity=".25" fill="none">
+    <path d="M60 700 q40 -10 80 0 t80 0"/><path d="M420 760 q50 -12 100 0 t100 0"/><path d="M200 880 q60 -14 120 0 t120 0"/><path d="M700 820 q40 -10 80 0 t80 0"/><path d="M1340 900 q60 -14 120 0 t120 0"/>
+  </g>
+  <g transform="translate(160 0)">
+  <ellipse cx="1238" cy="790" rx="60" ry="9" fill="#000" opacity=".25"/>
+  <g stroke="#fff" opacity=".7"><circle cx="1130" cy="812" r="5"/><circle cx="1150" cy="800" r="3"/><circle cx="1112" cy="800" r="4"/></g>
+  <g stroke="rgba(255,255,255,.75)" stroke-width="1.4"><path d="M1196 300 L1262 578"/><path d="M1414 300 L1268 578"/></g>
+  <path d="M1190 312 Q1305 128 1420 312 Q1305 186 1190 312Z" style="fill:var(--kite)"/>
+  <path d="M1190 312 Q1305 128 1420 312" fill="none" stroke="#efe6cc" stroke-width="9" stroke-linecap="round"/>
+  <g stroke="rgba(0,0,0,.25)" stroke-width="3"><path d="M1250 230 L1262 264"/><path d="M1305 200 L1305 236"/><path d="M1360 230 L1348 264"/></g>
+  <g transform="translate(1250 600) rotate(-24)">
+    <rect x="-46" y="22" width="92" height="9" rx="4.5" fill="#efe6cc"/>
+    <path d="M-12 24 L-4 -6 M10 24 L4 -6" stroke="#0c2a4a" stroke-width="8" stroke-linecap="round"/>
+    <path d="M0 -6 L2 -40" stroke="#0c2a4a" stroke-width="13" stroke-linecap="round"/>
+    <path d="M2 -32 L14 -28 L18 -24" stroke="#0c2a4a" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <circle cx="3" cy="-52" r="8" fill="#0c2a4a"/>
+  </g>
+  <rect x="1238" y="574" width="34" height="5" fill="#222" rx="2"/>
+  </g>
+</svg>
+
+<main>
+  <header>
+    <h1 class="sh">FULLSEND</h1>
+    <div class="sub sh">KITEBOARDING</div>
+    <div class="acc"></div>
+    <p class="lead sh">You rode the early version. Tell us everything: what worked, what didn't, and what you want next. Seven short steps, about ten minutes.</p>
+    <nav id="nav" aria-label="Feedback steps"></nav>
+  </header>
+  <section class="panel" id="panel" aria-live="polite"></section>
+</main>
+<footer class="sh"><a href="#results" id="teamlink">Team view</a></footer>
+
+<script>
+{
+const FEATS=['Big air jumps','Kiteloops','Rolls','Board offs','Board tricks','Kite steering','Realistic physics','Spots','Water and waves','Sky and sunsets','Replays','Leaderboards','Online challenge','Kite customizer','Kite School'];
+const ANNOY=['Controls','Camera','Crashing','Overpowered kite','Landings','Loading time','Menus','Frame rate','Sound','No clear goal','Too hard','Too easy'];
+const WISH=['More spots','More tricks','Wave riding','Foil boarding','Career mode','Free ride online','Rider customization','More kites','Contests and events','Gusts and weather','Photo mode','Coach tips','Music','Friends and clubs'];
+const RATE=['Kite steering','Pop and jumps','Air time','Tricks','Landings','Realism','Fun','Camera','Controls','Difficulty','Graphics','Water','Sound','Menus','Frame rate'];
+const STEPS=[
+ {t:'Rider',s:'Who you are',q:[
+  {id:'name',k:'text',l:'Name or nickname',opt:1},
+  {id:'platform',k:'one',l:'Where did you play?',o:['iPhone','iPad','Android','Windows','Mac','Linux','Browser']},
+  {id:'device',k:'text',l:'Device model',ph:'e.g. iPhone 13, Pixel 7, gaming laptop'},
+  {id:'input',k:'many',l:'How did you control it?',o:['Touch','Keyboard','Gamepad']},
+  {id:'kiter',k:'one',l:'Do you kite in real life?',o:['Never tried','Beginner','Intermediate','Advanced','Pro or instructor']},
+  {id:'gamer',k:'one',l:'How much do you play games?',o:['Rarely','Casual','Most days','Every day']},
+  {id:'time',k:'one',l:'How long did you play in total?',o:['Under 15 min','15-60 min','1-3 h','3-10 h','10 h +']}]},
+ {t:'First session',s:'Your first minutes',q:[
+  {id:'overall',k:'scale',l:'Overall, how good is the game right now?',from:1,n:10,ends:['Not good','Amazing']},
+  {id:'nps',k:'scale',l:'How likely are you to tell a friend about it?',from:0,n:11,ends:['Not at all','For sure']},
+  {id:'firstmin',k:'long',l:'What did you think in the first five minutes?'},
+  {id:'school',k:'one',l:'Kite School: did it teach you enough to ride?',o:['Yes, easily','Mostly','I got lost','Skipped it','Didn\'t find it']},
+  {id:'stuck',k:'long',l:'Where did you get stuck or confused?',opt:1}]},
+ {t:'Feel',s:'Rate each part',q:[{id:'rate',k:'grid',l:'1 = bad, 5 = great. Skip what you didn\'t try.'}]},
+ {t:'Love and hate',s:'Best and worst',q:[
+  {id:'best',k:'many',l:'What did you enjoy most?',o:FEATS},
+  {id:'liked',k:'long',l:'Your best moment in the game'},
+  {id:'worst',k:'many',l:'What annoyed you?',o:ANNOY},
+  {id:'disliked',k:'long',l:'What should we fix or cut first?'},
+  {id:'spot',k:'one',l:'Favourite spot',o:['Tarifa','Cape Town','Noordwijk','Barcarès','No favourite']}]},
+ {t:'Bugs',s:'What broke',q:[
+  {id:'crash',k:'one',l:'Did the game crash or freeze?',o:['Never','Once','A few times','Often']},
+  {id:'perf',k:'one',l:'How smooth did it run?',o:['Smooth','Mostly smooth','Choppy','Unplayable']},
+  {id:'hot',k:'one',l:'Did your phone get hot or lose battery fast?',o:['No','A bit','Yes, a lot','Played on a computer']},
+  {id:'bugtext',k:'long',l:'Describe the bugs: what you did, what happened, at which spot',opt:1}]},
+ {t:'Wishlist',s:'What comes next',q:[
+  {id:'want',k:'many',l:'Pick up to three things you want most',o:WISH,max:3},
+  {id:'one',k:'long',l:'If you could add one thing, what would it be?'},
+  {id:'trick',k:'text',l:'A trick you missed',opt:1},
+  {id:'spotwish',k:'text',l:'A spot you want to ride',ph:'e.g. Dakhla, Maui, Brouwersdam',opt:1}]},
+ {t:'Send',s:'Last questions',q:[
+  {id:'buy',k:'one',l:'Would you buy the full game?',o:['Yes','Only if free','No']},
+  {id:'price',k:'one',l:'A fair price for the full game',o:['Free with extras','$3','$5','$10','$15','$20 +']},
+  {id:'else',k:'long',l:'Anything else you want to tell us?',opt:1}]}];
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='fullsend-feedback-draft';
+// Google Apps Script web app (Code.gs) that writes each answer as a row of the team's Sheet
+const ENDPOINT='';
+let st={step:0,a:{rate:{}},sent:false}, before=false, note='';
+const cid=(()=>{const n=()=>Math.random().toString(36).slice(2,10);try{let c=localStorage.getItem('fullsend-feedback-id');if(!c){c=n();localStorage.setItem('fullsend-feedback-id',c)}return c}catch(e){return n()}})();
+try{before=!!localStorage.getItem(KEY+'-sent')}catch(e){}
+const ALLQ=STEPS.flatMap(x=>x.q);
+const flat=a=>{const o={Client:cid};ALLQ.forEach(q=>{if(q.k==='grid')RATE.forEach(x=>o['Rating: '+x]=a.rate?.[x]??'');else{const v=a[q.id];o[q.l]=Array.isArray(v)?v.join(', '):(v??'')}});return o};
+const unflat=row=>{const a={rate:{}};ALLQ.forEach(q=>{if(q.k==='grid')RATE.forEach(x=>{const n=+row['Rating: '+x];if(n)a.rate[x]=n});else{const v=row[q.l];if(v===undefined||v==='')return;a[q.id]=q.k==='many'?String(v).split(', '):q.k==='scale'?+v:String(v)}});return a};
+
+const val=q=>q.k==='grid'?Object.keys(st.a.rate||{}).length:st.a[q.id];
+const filled=v=>Array.isArray(v)?v.length>0:v!==undefined&&v!==''&&v!==0;
+const stepDone=i=>STEPS[i].q.every(q=>q.opt||filled(val(q)));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st.a))}catch(e){}};
+
+const btn=(q,v,on,lab)=>`<button type="button" class="b" data-q="${q}" data-v="${esc(v)}" aria-pressed="${on}">${esc(lab??v)}</button>`;
+function field(q){
+  const a=st.a[q.id], opt=q.opt?' <span class="opt">optional</span>':'';
+  if(q.k==='text')return `<div class="q"><label for="f_${q.id}">${esc(q.l)}${opt}</label><input type="text" id="f_${q.id}" data-t="${q.id}" value="${esc(a)}" placeholder="${esc(q.ph||'')}"></div>`;
+  if(q.k==='long')return `<div class="q"><label for="f_${q.id}">${esc(q.l)}${opt}</label><textarea id="f_${q.id}" data-t="${q.id}">${esc(a)}</textarea></div>`;
+  if(q.k==='grid')return `<div class="q"><p>${esc(q.l)}</p><div class="grid">${RATE.map((r,i)=>`<div class="gr"><span id="r_${i}">${esc(r)}</span><div class="seg" role="group" aria-labelledby="r_${i}">${[1,2,3,4,5].map(n=>btn('rate:'+r,n,st.a.rate?.[r]===n)).join('')}</div></div>`).join('')}</div></div>`;
+  const ids='l_'+q.id, head=`<p id="${ids}">${esc(q.l)}${opt}${q.max?` <span class="opt">up to ${q.max}</span>`:''}</p>`;
+  if(q.k==='scale'){const ns=Array.from({length:q.n},(_,i)=>i+q.from);
+    return `<div class="q">${head}<div class="seg scale" style="--c:${Math.ceil(q.n/2)}" role="group" aria-labelledby="${ids}">${ns.map(n=>btn(q.id,n,a===n)).join('')}</div><div class="ends"><span>${esc(q.ends[0])}</span><span>${esc(q.ends[1])}</span></div></div>`}
+  return `<div class="q">${head}<div class="seg" role="group" aria-labelledby="${ids}">${q.o.map(o=>btn(q.id,o,q.k==='many'?(a||[]).includes(o):a===o)).join('')}</div></div>`;
+}
+function nav(){
+  $('nav').innerHTML=STEPS.map((s,i)=>`<button type="button" class="row${i===st.step&&!st.sent&&!isTeam()?' on':''}${stepDone(i)?' ok':''}" data-step="${i}"><b>${esc(s.t)}</b><small>${esc(s.s)}</small></button>`).join('');
+}
+function progress(){const n=STEPS.filter((_,i)=>stepDone(i)).length;const b=document.querySelector('.bar i');if(b&&!st.sent&&!isTeam())b.style.width=(n/STEPS.length*100)+'%';nav()}
+function render(){
+  if(isTeam())return team();
+  nav();
+  if(st.sent)return thanks();
+  const s=STEPS[st.step], last=st.step===STEPS.length-1;
+  $('panel').innerHTML=`<div class="top"><h2 class="sh">${esc(s.t)}</h2><span class="count">STEP ${st.step+1} / ${STEPS.length}</span></div>
+   <div class="bar"><i></i></div>${note?`<p class="note">${esc(note)}</p>`:''}
+   ${s.q.map(field).join('')}
+   ${last?`<p class="small">Your answers go straight to the team. You can come back and change them later.</p>`:''}
+   <div class="foot"><button type="button" class="big ghost" id="back" ${st.step?'':'hidden'}>Back</button><button type="button" class="big cream" id="next">${last?(before?'Send again':'Send feedback'):'Next'}</button></div>`;
+  progress();
+}
+function summary(){
+  return STEPS.map(s=>'## '+s.t+'\n'+s.q.map(q=>{
+    if(q.k==='grid')return RATE.map(r=>`${r}: ${st.a.rate?.[r]??'-'}`).join('\n');
+    const v=st.a[q.id];return `${q.l}: ${Array.isArray(v)?v.join(', '):(v??'-')}`}).join('\n')).join('\n\n');
+}
+function thanks(){
+  $('panel').innerHTML=`<h2 class="sh">${st.saved?'Sent. Thanks!':'Almost there'}</h2><div class="bar"><i style="width:100%"></i></div>
+   ${st.saved?`<p>Thanks for riding with us. Your feedback is in, and every answer goes on our list for the next version.</p>`
+   :`<p>We couldn't save it from here. Copy your answers and send them to us in a message.</p><pre id="sum"></pre>`}
+   <div class="foot">${st.saved?'':'<button type="button" class="big cream" id="copy">Copy answers</button>'}<button type="button" class="big ghost" id="edit">Change answers</button></div>`;
+  if(!st.saved)$('sum').textContent=summary();
+}
+async function send(b){
+  const first=STEPS.findIndex((_,i)=>!stepDone(i));
+  if(first>=0&&first<STEPS.length-1){note='A few answers are still missing on this step.';st.step=first;render();note='';return}
+  st.saved=false;
+  if(b){b.disabled=true;b.textContent='Sending…'}
+  if(ENDPOINT){try{const res=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify(flat(st.a))});st.saved=!!(await res.json()).ok}catch(e){}}
+  if(st.saved){before=true;try{localStorage.setItem(KEY+'-sent','1')}catch(e){}}
+  st.sent=true;render();
+}
+
+const isTeam=()=>location.hash==='#results';
+async function team(){
+  nav();
+  $('panel').innerHTML=`<div class="top"><h2 class="sh">Team view</h2><a href="#" id="toform">Back to the form</a></div><div class="bar"><i style="width:100%"></i></div><p id="tm">Loading answers…</p>`;
+  if(!ENDPOINT){$('tm').textContent='The answer sheet is not connected yet.';return}
+  let key='';try{key=sessionStorage.getItem('fullsend-team')||''}catch(e){}
+  key=key||team.key||'';
+  const ask=msg=>{$('tm').outerHTML=`<form id="kf"><div class="q"><label for="f_key">Team password</label><input type="password" id="f_key" autocomplete="current-password"></div><button class="big cream" type="submit">Show answers</button><p class="note" id="kmsg"></p></form>`;$('kmsg').textContent=msg||''};
+  if(!key)return ask();
+  let docs;
+  const to=setTimeout(()=>{if(!docs&&$('tm'))$('tm').textContent='Still waiting for the answers. Check your connection.'},10000);
+  try{const j=await (await fetch(ENDPOINT+'?key='+encodeURIComponent(key))).json();clearTimeout(to);
+    if(!$('tm'))return;
+    if(!j.ok){team.key='';try{sessionStorage.removeItem('fullsend-team')}catch(e){}return ask('Wrong password.')}
+    const last=new Map();j.rows.forEach(row=>last.set(row.Client||Math.random(),row));
+    docs=[...last.values()].map(row=>({a:unflat(row),sentAt:row.Received}))}
+  catch(e){clearTimeout(to);if($('tm'))$('tm').textContent='Could not load the answers. Check your connection.';return}
+  if(!$('tm'))return;
+  const n=docs.length, A=docs.map(d=>d.a||{});
+  if(!n){$('tm').textContent='No feedback yet. Share the page with your testers and their answers show up here.';return}
+  const avg=k=>{const v=A.map(a=>a[k]).filter(x=>typeof x==='number');return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
+  const np=A.map(a=>a.nps).filter(x=>typeof x==='number'), nps=np.length?Math.round((np.filter(x=>x>=9).length-np.filter(x=>x<=6).length)/np.length*100):null;
+  const tally=k=>{const c={};A.forEach(a=>[].concat(a[k]??[]).forEach(v=>c[v]=(c[v]||0)+1));return Object.entries(c).sort((x,y)=>y[1]-x[1])};
+  const bars=(rows,max,fmt)=>rows.map(([l,v])=>`<div class="hb"><span>${esc(l)}</span><i style="width:${v/max*100}%"></i><em>${esc(fmt?fmt(v):v)}</em></div>`).join('');
+  const rates=RATE.map(r=>{const v=A.map(a=>a.rate?.[r]).filter(x=>typeof x==='number');return[r,v.length?v.reduce((s,x)=>s+x,0)/v.length:0]}).filter(x=>x[1]).sort((x,y)=>x[1]-y[1]);
+  const yes=A.filter(a=>a.buy==='Yes').length, ov=avg('overall');
+  const texts=['liked','disliked','bugtext','one','firstmin','stuck','else'].map(k=>{const q=STEPS.flatMap(s=>s.q).find(q=>q.id===k);
+    const rows=docs.filter(d=>d.a?.[k]);return rows.length?`<h3>${esc(q.l)}</h3>`+rows.map(d=>`<div class="tx">${esc(d.a[k])}<small>${esc(d.a.name||'No name')} · ${esc(d.a.platform||'')}</small></div>`).join(''):''}).join('');
+  $('tm').outerHTML=`
+   <div class="kp"><div><b>${n}</b>testers</div><div><b>${ov===null?'-':ov.toFixed(1)}</b>overall of 10</div><div><b>${nps??'-'}</b>recommend score (-100 to 100)</div><div><b>${Math.round(yes/n*100)}%</b>would buy</div></div>
+   <h3>Weakest to strongest</h3>${bars(rates,5,v=>v.toFixed(1))}
+   <h3>Loved</h3>${bars(tally('best').slice(0,8),n)}
+   <h3>Annoyed by</h3>${bars(tally('worst').slice(0,8),n)}
+   <h3>Wanted next</h3>${bars(tally('want').slice(0,8),n)}
+   <h3>Played on</h3>${bars(tally('platform'),n)}
+   <h3>Crashes</h3>${bars(tally('crash'),n)}
+   ${texts}
+   <div class="foot"><button type="button" class="big cream" id="copyall">Copy all as JSON</button></div>`;
+  team.docs=docs;
+}
+
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button,a');if(!t)return;
+  if(t.dataset.step!==undefined){if(isTeam())history.replaceState(null,'',location.pathname);st.step=+t.dataset.step;st.sent=false;render();$('panel').scrollIntoView({block:'start'});return}
+  if(t.dataset.q){
+    const [id,sub]=t.dataset.q.split(':'), raw=t.dataset.v, v=/^\d+$/.test(raw)?+raw:raw, q=STEPS.flatMap(s=>s.q).find(x=>x.id===id), grp=t.parentElement;
+    if(sub){if(st.a.rate[sub]===v)delete st.a.rate[sub];else st.a.rate[sub]=v}
+    else if(q.k==='many'){const l=st.a[id]||[];if(l.includes(v))st.a[id]=l.filter(x=>x!==v);else if(!q.max||l.length<q.max)st.a[id]=[...l,v];else return}
+    else if(st.a[id]===v)delete st.a[id];else st.a[id]=v;
+    const cur=sub?st.a.rate[sub]:st.a[id];
+    grp.querySelectorAll('.b').forEach(b=>{const bv=/^\d+$/.test(b.dataset.v)?+b.dataset.v:b.dataset.v;b.setAttribute('aria-pressed',Array.isArray(cur)?cur.includes(bv):cur===bv)});
+    save();progress();return}
+  if(t.id==='next'){if(st.step===STEPS.length-1)return send(t);st.step++;render();$('panel').scrollIntoView({block:'start'})}
+  if(t.id==='back'){st.step--;render()}
+  if(t.id==='edit'){st.sent=false;st.step=0;render()}
+  if(t.id==='toform'){e.preventDefault();history.replaceState(null,'',location.pathname);render()}
+  if(t.id==='copy'||t.id==='copyall'){try{await navigator.clipboard.writeText(t.id==='copy'?summary():JSON.stringify(team.docs,null,1));t.textContent='Copied'}catch(err){t.textContent='Select the text and copy it'}}
+});
+document.addEventListener('input',e=>{const id=e.target.dataset.t;if(!id)return;st.a[id]=e.target.value;save();progress()});
+addEventListener('hashchange',render);
+document.addEventListener('submit',e=>{if(e.target.id!=='kf')return;e.preventDefault();team.key=$('f_key').value;try{sessionStorage.setItem('fullsend-team',team.key)}catch(err){}team()});
+addEventListener('claude:export',e=>{if(team.docs)e.detail.setRows('#panel',team.docs.map(d=>{const r={sent:d.sentAt||''};STEPS.flatMap(s=>s.q).forEach(q=>{const v=q.k==='grid'?RATE.map(x=>x+' '+(d.a?.rate?.[x]??'-')).join(', '):d.a?.[q.id];r[q.l]=Array.isArray(v)?v.join(', '):(v??'')});return r}))});
+
+function start(saved){
+  if(saved&&saved.a)st=saved;
+  else{try{const d=JSON.parse(localStorage.getItem(KEY));if(d)st.a={rate:{},...d}}catch(e){}}
+  st.a.rate=st.a.rate||{};
+  render();
+}
+const h=window.claude?.hot;
+h?.snapshot?.(()=>st);
+h?.ready?h.ready(d=>start(d)):start(h?.data);
+
+}
+</script>
+</body>
+</html>
