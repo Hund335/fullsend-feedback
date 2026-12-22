@@ -138,7 +138,7 @@ footer{position:relative;z-index:1;text-align:center;padding:0 16px 32px;font-si
     <h1 class="sh">FULLSEND</h1>
     <div class="sub sh">KITEBOARDING</div>
     <div class="acc"></div>
-    <p class="lead sh">You rode the early version. Tell us everything: what worked, what didn't, and what you want next. Seven short steps, about ten minutes.</p>
+    <p class="lead sh">You rode the early version. Tell us everything: what worked, what didn't, and what you want next. Eight short steps. Skip what you didn't try.</p>
     <nav id="nav" aria-label="Feedback steps"></nav>
   </header>
   <section class="panel" id="panel" aria-live="polite"></section>
@@ -147,10 +147,13 @@ footer{position:relative;z-index:1;text-align:center;padding:0 16px 32px;font-si
 
 <script>
 {
-const FEATS=['Big air jumps','Kiteloops','Rolls','Board offs','Board tricks','Kite steering','Realistic physics','Spots','Water and waves','Sky and sunsets','Replays','Leaderboards','Online challenge','Kite customizer','Kite School'];
-const ANNOY=['Controls','Camera','Crashing','Overpowered kite','Landings','Loading time','Menus','Frame rate','Sound','No clear goal','Too hard','Too easy'];
-const WISH=['More spots','More tricks','Wave riding','Foil boarding','Career mode','Free ride online','Rider customization','More kites','Contests and events','Gusts and weather','Photo mode','Coach tips','Music','Friends and clubs'];
+const FEATS=['Big air jumps','Kiteloops','Rolls','Board offs','Board tricks','Rodeo','Kite steering','Realistic physics','Spots','Water and waves','Sky and sunsets','Replays','Jump video','Leaderboards','Ride together online','Online challenge','Live heat','Rivals','FPV drone','Kite customizer','Your rider','Kite School'];
+const ANNOY=['Controls','Camera','Crashing','Overpowered kite','Landings','Loading time','Menus','Frame rate','Sound','Scoring','Line twists','Online connection','No clear goal','Too hard','Too easy'];
+const WISH=['More spots','More tricks','Wave riding','Foil boarding','Career mode','More kites','Contests and events','Gusts and weather','Photo mode','Coach tips','Music','Clubs and teams'];
 const RATE=['Kite steering','Pop and jumps','Air time','Tricks','Landings','Realism','Fun','Camera','Controls','Difficulty','Graphics','Water','Sound','Menus','Frame rate'];
+const WATER=['Arcade mode','Realistic mode','Jump score','Trick list','Rodeo','Line twists','Day and night','Other riders on the water','Kite window and kite arrow','Pause map and teleport'];
+const GEAR=['Kite School','Kite customizer','Your rider','Replays','Jump video (iPhone)','Edit controls (touch screen)'];
+const OTHERS=['Ride together (online lobbies)','Friends list','Challenge online','Live heat','Challenge on this device','Rivals (Pip, Nilo, Runa)','Leaderboards','Daily leaderboard','FPV drone (computer)'];
 const STEPS=[
  {t:'Rider',s:'Who you are',q:[
   {id:'name',k:'text',l:'Name or nickname',opt:1},
@@ -166,7 +169,12 @@ const STEPS=[
   {id:'firstmin',k:'long',l:'What did you think in the first five minutes?'},
   {id:'school',k:'one',l:'Kite School: did it teach you enough to ride?',o:['Yes, easily','Mostly','I got lost','Skipped it','Didn\'t find it']},
   {id:'stuck',k:'long',l:'Where did you get stuck or confused?',opt:1}]},
- {t:'Feel',s:'Rate each part',q:[{id:'rate',k:'grid',l:'1 = bad, 5 = great. Skip what you didn\'t try.'}]},
+ {t:'Feel',s:'Rate each part',q:[{id:'rate',k:'grid',o:RATE,l:'1 = bad, 5 = great. Skip what you didn\'t try.'}]},
+ {t:'Features',s:'What you tried',q:[
+  {id:'fwater',k:'grid',o:WATER,l:'On the water. 1 = bad, 5 = great. Skip what you didn\'t try.'},
+  {id:'fgear',k:'grid',o:GEAR,l:'Learning, gear and replays',opt:1},
+  {id:'fothers',k:'grid',o:OTHERS,l:'With and against others',opt:1},
+  {id:'featnote',k:'long',l:'Which feature needs the most work, and why?',opt:1}]},
  {t:'Love and hate',s:'Best and worst',q:[
   {id:'best',k:'many',l:'What did you enjoy most?',o:FEATS},
   {id:'liked',k:'long',l:'Your best moment in the game'},
@@ -197,10 +205,10 @@ let st={step:0,a:{rate:{}},sent:false}, before=false, note='';
 const cid=(()=>{const n=()=>Math.random().toString(36).slice(2,10);try{let c=localStorage.getItem('fullsend-feedback-id');if(!c){c=n();localStorage.setItem('fullsend-feedback-id',c)}return c}catch(e){return n()}})();
 try{before=!!localStorage.getItem(KEY+'-sent')}catch(e){}
 const ALLQ=STEPS.flatMap(x=>x.q);
-const flat=a=>{const o={Client:cid};ALLQ.forEach(q=>{if(q.k==='grid')RATE.forEach(x=>o['Rating: '+x]=a.rate?.[x]??'');else{const v=a[q.id];o[q.l]=Array.isArray(v)?v.join(', '):(v??'')}});return o};
-const unflat=row=>{const a={rate:{}};ALLQ.forEach(q=>{if(q.k==='grid')RATE.forEach(x=>{const n=+row['Rating: '+x];if(n)a.rate[x]=n});else{const v=row[q.l];if(v===undefined||v==='')return;a[q.id]=q.k==='many'?String(v).split(', '):q.k==='scale'?+v:String(v)}});return a};
+const flat=a=>{const o={Client:cid};ALLQ.forEach(q=>{if(q.k==='grid')q.o.forEach(x=>o['Rating: '+x]=a.rate?.[x]??'');else{const v=a[q.id];o[q.l]=Array.isArray(v)?v.join(', '):(v??'')}});return o};
+const unflat=row=>{const a={rate:{}};ALLQ.forEach(q=>{if(q.k==='grid')q.o.forEach(x=>{const n=+row['Rating: '+x];if(n)a.rate[x]=n});else{const v=row[q.l];if(v===undefined||v==='')return;a[q.id]=q.k==='many'?String(v).split(', '):q.k==='scale'?+v:String(v)}});return a};
 
-const val=q=>q.k==='grid'?Object.keys(st.a.rate||{}).length:st.a[q.id];
+const val=q=>q.k==='grid'?q.o.filter(x=>st.a.rate?.[x]).length:st.a[q.id];
 const filled=v=>Array.isArray(v)?v.length>0:v!==undefined&&v!==''&&v!==0;
 const stepDone=i=>STEPS[i].q.every(q=>q.opt||filled(val(q)));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st.a))}catch(e){}};
@@ -210,7 +218,7 @@ function field(q){
   const a=st.a[q.id], opt=q.opt?' <span class="opt">optional</span>':'';
   if(q.k==='text')return `<div class="q"><label for="f_${q.id}">${esc(q.l)}${opt}</label><input type="text" id="f_${q.id}" data-t="${q.id}" value="${esc(a)}" placeholder="${esc(q.ph||'')}"></div>`;
   if(q.k==='long')return `<div class="q"><label for="f_${q.id}">${esc(q.l)}${opt}</label><textarea id="f_${q.id}" data-t="${q.id}">${esc(a)}</textarea></div>`;
-  if(q.k==='grid')return `<div class="q"><p>${esc(q.l)}</p><div class="grid">${RATE.map((r,i)=>`<div class="gr"><span id="r_${i}">${esc(r)}</span><div class="seg" role="group" aria-labelledby="r_${i}">${[1,2,3,4,5].map(n=>btn('rate:'+r,n,st.a.rate?.[r]===n)).join('')}</div></div>`).join('')}</div></div>`;
+  if(q.k==='grid')return `<div class="q"><p>${esc(q.l)}${opt}</p><div class="grid">${q.o.map((r,i)=>`<div class="gr"><span id="r_${q.id}_${i}">${esc(r)}</span><div class="seg" role="group" aria-labelledby="r_${q.id}_${i}">${[1,2,3,4,5].map(n=>btn('rate:'+r,n,st.a.rate?.[r]===n)).join('')}</div></div>`).join('')}</div></div>`;
   const ids='l_'+q.id, head=`<p id="${ids}">${esc(q.l)}${opt}${q.max?` <span class="opt">up to ${q.max}</span>`:''}</p>`;
   if(q.k==='scale'){const ns=Array.from({length:q.n},(_,i)=>i+q.from);
     return `<div class="q">${head}<div class="seg scale" style="--c:${Math.ceil(q.n/2)}" role="group" aria-labelledby="${ids}">${ns.map(n=>btn(q.id,n,a===n)).join('')}</div><div class="ends"><span>${esc(q.ends[0])}</span><span>${esc(q.ends[1])}</span></div></div>`}
@@ -234,7 +242,7 @@ function render(){
 }
 function summary(){
   return STEPS.map(s=>'## '+s.t+'\n'+s.q.map(q=>{
-    if(q.k==='grid')return RATE.map(r=>`${r}: ${st.a.rate?.[r]??'-'}`).join('\n');
+    if(q.k==='grid')return q.o.map(r=>`${r}: ${st.a.rate?.[r]??'-'}`).join('\n');
     const v=st.a[q.id];return `${q.l}: ${Array.isArray(v)?v.join(', '):(v??'-')}`}).join('\n')).join('\n\n');
 }
 function thanks(){
@@ -278,13 +286,14 @@ async function team(){
   const np=A.map(a=>a.nps).filter(x=>typeof x==='number'), nps=np.length?Math.round((np.filter(x=>x>=9).length-np.filter(x=>x<=6).length)/np.length*100):null;
   const tally=k=>{const c={};A.forEach(a=>[].concat(a[k]??[]).forEach(v=>c[v]=(c[v]||0)+1));return Object.entries(c).sort((x,y)=>y[1]-x[1])};
   const bars=(rows,max,fmt)=>rows.map(([l,v])=>`<div class="hb"><span>${esc(l)}</span><i style="width:${v/max*100}%"></i><em>${esc(fmt?fmt(v):v)}</em></div>`).join('');
-  const rates=RATE.map(r=>{const v=A.map(a=>a.rate?.[r]).filter(x=>typeof x==='number');return[r,v.length?v.reduce((s,x)=>s+x,0)/v.length:0]}).filter(x=>x[1]).sort((x,y)=>x[1]-y[1]);
+  const rates=o=>o.map(r=>{const v=A.map(a=>a.rate?.[r]).filter(x=>typeof x==='number');return[r,v.length?v.reduce((s,x)=>s+x,0)/v.length:0]}).filter(x=>x[1]).sort((x,y)=>x[1]-y[1]);
   const yes=A.filter(a=>a.buy==='Yes').length, ov=avg('overall');
-  const texts=['liked','disliked','bugtext','one','firstmin','stuck','else'].map(k=>{const q=STEPS.flatMap(s=>s.q).find(q=>q.id===k);
+  const texts=['liked','disliked','featnote','bugtext','one','firstmin','stuck','else'].map(k=>{const q=STEPS.flatMap(s=>s.q).find(q=>q.id===k);
     const rows=docs.filter(d=>d.a?.[k]);return rows.length?`<h3>${esc(q.l)}</h3>`+rows.map(d=>`<div class="tx">${esc(d.a[k])}<small>${esc(d.a.name||'No name')} · ${esc(d.a.platform||'')}</small></div>`).join(''):''}).join('');
   $('tm').outerHTML=`
    <div class="kp"><div><b>${n}</b>testers</div><div><b>${ov===null?'-':ov.toFixed(1)}</b>overall of 10</div><div><b>${nps??'-'}</b>recommend score (-100 to 100)</div><div><b>${Math.round(yes/n*100)}%</b>would buy</div></div>
-   <h3>Weakest to strongest</h3>${bars(rates,5,v=>v.toFixed(1))}
+   <h3>Weakest to strongest</h3>${bars(rates(RATE),5,v=>v.toFixed(1))}
+   <h3>Features, weakest to strongest</h3>${bars(rates([...WATER,...GEAR,...OTHERS]),5,v=>v.toFixed(1))}
    <h3>Loved</h3>${bars(tally('best').slice(0,8),n)}
    <h3>Annoyed by</h3>${bars(tally('worst').slice(0,8),n)}
    <h3>Wanted next</h3>${bars(tally('want').slice(0,8),n)}
@@ -315,12 +324,14 @@ document.addEventListener('click',async e=>{
 document.addEventListener('input',e=>{const id=e.target.dataset.t;if(!id)return;st.a[id]=e.target.value;save();progress()});
 addEventListener('hashchange',render);
 document.addEventListener('submit',e=>{if(e.target.id!=='kf')return;e.preventDefault();team.key=$('f_key').value;try{sessionStorage.setItem('fullsend-team',team.key)}catch(err){}team()});
-addEventListener('claude:export',e=>{if(team.docs)e.detail.setRows('#panel',team.docs.map(d=>{const r={sent:d.sentAt||''};STEPS.flatMap(s=>s.q).forEach(q=>{const v=q.k==='grid'?RATE.map(x=>x+' '+(d.a?.rate?.[x]??'-')).join(', '):d.a?.[q.id];r[q.l]=Array.isArray(v)?v.join(', '):(v??'')});return r}))});
+addEventListener('claude:export',e=>{if(team.docs)e.detail.setRows('#panel',team.docs.map(d=>{const r={sent:d.sentAt||''};STEPS.flatMap(s=>s.q).forEach(q=>{const v=q.k==='grid'?q.o.map(x=>x+' '+(d.a?.rate?.[x]??'-')).join(', '):d.a?.[q.id];r[q.l]=Array.isArray(v)?v.join(', '):(v??'')});return r}))});
 
 function start(saved){
   if(saved&&saved.a)st=saved;
   else{try{const d=JSON.parse(localStorage.getItem(KEY));if(d)st.a={rate:{},...d}}catch(e){}}
   st.a.rate=st.a.rate||{};
+  // a saved draft can hold options that are gone: they would stay picked without a button to undo them
+  ALLQ.forEach(q=>{const v=st.a[q.id];if(q.k==='many'&&Array.isArray(v))st.a[q.id]=v.filter(x=>q.o.includes(x));else if(q.k==='one'&&!q.o.includes(v))delete st.a[q.id]});
   render();
 }
 const h=window.claude?.hot;
